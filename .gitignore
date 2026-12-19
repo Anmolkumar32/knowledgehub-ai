@@ -1,0 +1,29 @@
+
+# Environment variables
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Frontend
+node_modules/
+dist/
+
+# IDE
+.vscode/
+
+# Uploaded documents
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Logs
+*.log
+
