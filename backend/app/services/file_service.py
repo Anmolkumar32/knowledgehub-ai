@@ -1,5 +1,6 @@
 from pathlib import Path
 from uuid import uuid4
+import hashlib
 
 from fastapi import UploadFile, HTTPException
 
@@ -22,8 +23,7 @@ async def save_uploaded_file(file: UploadFile):
     # Validate file extension
     if file_extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
-            status_code=400,
-            detail="Only PDF and DOCX files are allowed"
+            status_code=400, detail="Only PDF and DOCX files are allowed"
         )
 
     # Generate a unique filename
@@ -45,8 +45,7 @@ async def save_uploaded_file(file: UploadFile):
 
                 if file_size > MAX_FILE_SIZE:
                     raise HTTPException(
-                        status_code=413,
-                        detail="File size cannot exceed 10 MB"
+                        status_code=413, detail="File size cannot exceed 10 MB"
                     )
 
                 buffer.write(chunk)
@@ -59,3 +58,13 @@ async def save_uploaded_file(file: UploadFile):
         await file.close()
 
     return str(file_path)
+
+
+def calculate_file_hash(file_path: str) -> str:
+    sha256 = hashlib.sha256()
+
+    with open(file_path, "rb") as file:
+        while chunk := file.read(1024 * 1024):
+            sha256.update(chunk)
+
+    return sha256.hexdigest()

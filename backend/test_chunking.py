@@ -1,27 +1,56 @@
 
-from app.services.pdf_service import extract_text_from_pdf
 from app.services.chunking_service import split_text_into_chunks
 
 
-file_path = "/home/anmol/projects/knowledgehub-ai/storage/uploads/5726add3-ba91-4c4d-b111-4320ef3eeda5.pdf"
+def test_short_paragraphs():
+    text = "First paragraph.\n\nSecond paragraph."
 
-# Extract PDF text
-text = extract_text_from_pdf(file_path)
+    chunks = split_text_into_chunks(text)
 
-# Split text into chunks
-chunks = split_text_into_chunks(
-    text,
-    chunk_size=1000,
-    chunk_overlap=200
-)
+    assert len(chunks) == 1
+    assert "First paragraph." in chunks[0]
+    assert "Second paragraph." in chunks[0]
 
-print("CHUNKING SUCCESSFUL")
-print("-------------------------")
 
-print("Total characters:", len(text))
-print("Total chunks:", len(chunks))
+def test_long_paragraph():
+    text = "A" * 2500
 
-for index, chunk in enumerate(chunks):
-    print(f"\nChunk {index + 1}")
-    print("Characters:", len(chunk))
-    print("Content:", chunk[:100])
+    chunks = split_text_into_chunks(
+        text,
+        chunk_size=1000,
+        chunk_overlap=200
+    )
+
+    assert len(chunks) > 1
+    assert all(len(chunk) <= 1000 for chunk in chunks)
+
+
+def test_chunk_overlap():
+    text = "A" * 1500
+
+    chunks = split_text_into_chunks(
+        text,
+        chunk_size=1000,
+        chunk_overlap=200
+    )
+
+    assert chunks[0][-200:] == chunks[1][:200]
+def test_empty_text():
+    assert split_text_into_chunks("") == []
+
+
+def test_whitespace_text():
+    assert split_text_into_chunks("   \n\n   ") == []
+
+
+def test_single_long_paragraph():
+    text = "A" * 2500
+
+    chunks = split_text_into_chunks(
+        text,
+        chunk_size=1000,
+        chunk_overlap=200
+    )
+
+    assert len(chunks) == 3
+    assert all(len(chunk) <= 1000 for chunk in chunks)

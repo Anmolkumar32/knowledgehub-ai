@@ -7,6 +7,7 @@ from app.core.config import (
     QDRANT_COLLECTION_NAME,
     EMBEDDING_DIMENSION
 )
+from qdrant_client.models import FilterSelector
 
 
 def create_collection():
@@ -86,6 +87,31 @@ def search_similar_chunks(
         with_payload=True
     )
 
+    for point in results.points:
+        print(
+            f"Score: {point.score:.4f} | "
+            f"Document ID: {point.payload.get('document_id')} | "
+            f"Chunk: {point.payload.get('chunk_index')}"
+        )
+
     return results.points
 
 
+
+def delete_document_vectors(document_id: int):
+    client = get_qdrant_client()
+
+    client.delete(
+        collection_name=QDRANT_COLLECTION_NAME,
+        points_selector=FilterSelector(
+            filter=Filter(
+                must=[
+                    FieldCondition(
+                        key="document_id",
+                        match=MatchValue(value=document_id)
+                    )
+                ]
+            )
+        ),
+        wait=True
+    )
